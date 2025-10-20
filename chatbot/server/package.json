@@ -1,20 +1,25 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "main": "index.js",
+  "private": true,
+  "description": "Backend Express + OpenAI + RAG",
+  "main": "indexapi.js",
+  "type": "commonjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node indexapi.js",
+    "dev": "nodemon indexapi.js",
+    "health": "curl http://localhost:3001/health",
+    "files": "curl http://localhost:3001/api/repo/files"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^17.2.1",
     "express": "^5.1.0",
     "multer": "^2.0.2",
-    "openai": "^5.12.2"
+    "openai": "^5.12.2",
+    "pdf-parse": "^1.1.1"
   },
-  "description": "",
-  "proxy": "http://localhost:3001"
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
 }

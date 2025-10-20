@@ -1,5 +1,6 @@
 .App {
   text-align: center;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 .App-logo {
@@ -19,9 +20,28 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start; /* 👈 inicio desde arriba para incluir el nav */
   font-size: calc(10px + 2vmin);
   color: white;
+}
+
+nav {
+  width: 100%;
+  padding: 1rem;
+  background: #eee;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+nav a {
+  color: #282c34;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+nav a:hover {
+  color: #61dafb;
 }
 
 .App-link {

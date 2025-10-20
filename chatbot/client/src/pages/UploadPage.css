@@ -1,0 +1,48 @@
+.UploadPage {
+  text-align: center;
+  padding: 2rem;
+  font-family: Arial, sans-serif;
+}
+
+.UploadPage h2 {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  color: #282c34;
+}
+
+.UploadPage input[type="file"] {
+  font-size: 1rem;
+}
+
+.UploadPage button {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  margin-top: 1rem;
+  cursor: pointer;
+  background-color: #61dafb;
+  border: none;
+  border-radius: 4px;
+  color: white;
+  transition: background-color 0.3s ease;
+}
+
+.UploadPage button:hover {
+  background-color: #21a1f1;
+}
+
+.UploadPage p {
+  margin-top: 1rem;
+  font-size: 1rem;
+}
+
+.UploadPage p strong {
+  color: #333;
+}
+
+.UploadPage .success {
+  color: green;
+}
+
+.UploadPage .error {
+  color: red;
+}
