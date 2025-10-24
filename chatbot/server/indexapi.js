@@ -7,6 +7,7 @@ const cors = require('cors');
 const OpenAI = require('openai');
 const fs = require('fs');
 
+
 const app = express();
 
 app.use(cors({ origin: true, credentials: true }));
@@ -38,7 +39,7 @@ try {
 
 let search;
 try {
-  ({ search } = require('./repo')); // ← CORRECTO (antes era require('.'))
+  ({ search } = require('./repo'));
   console.log('✅ Cargado ./repo (export search)');
 } catch (e) {
   console.error('❌ No se pudo cargar ./repo:', e.message);
@@ -60,7 +61,7 @@ app.post('/api/chat-stream', async (req, res) => {
     let context = '';
     if (useRepo) {
       const question = query || messages[messages.length - 1]?.content || '';
-      const hits = await search(question, { k: 5 });
+      const hits = await search(question, { k: 5 }); 
       const maxChars = Number(process.env.MAX_CONTEXT_CHARS || 6000);
       const joined = hits.map(h => h.text).join('\n---\n').slice(0, maxChars);
       console.log('[RAG][SSE] hits:', hits.length, 'joinedLen:', joined.length);

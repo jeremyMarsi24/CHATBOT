@@ -13,7 +13,7 @@ function Message({ role, text }) {
 }
 
 const SYSTEM_PROMPT =
-  "Eres un asistente del SGC de MARSI BIONICS. Responde de forma breve, clara y con pasos si procede.";
+  "Eres un asistente del SGC de MARSI BIONICS. Responde de forma breve, clara y con pasos si procede. Si no hay evidencia en el repositorio, di 'No encontrado en el repositorio'.";
 
 export default function ChatbotPage() {
   const [input, setInput] = useState("");
@@ -21,6 +21,7 @@ export default function ChatbotPage() {
     { role: "bot", text: "Hola, soy Marsianito tu bot de confianza. Pregúntame algo." }
   ]);
   const [loading, setLoading] = useState(false);
+  const [useRepo, setUseRepo] = useState(true); // <- Toggle RAG por defecto ACTIVADO
   const listRef = useRef(null);
 
   useEffect(() => {
@@ -41,61 +42,90 @@ export default function ChatbotPage() {
 
   async function enviarAlBackend(
     llmMessages,
-    { useRepo = false, onDelta, onDone, onError } = {}
+    { useRepo = true, onDelta, onDone, onError } = {}
   ) {
     onDelta = typeof onDelta === "function" ? onDelta : () => {};
     onDone  = typeof onDone  === "function" ? onDone  : () => {};
     onError = typeof onError === "function" ? onError : (e) => console.error(e);
 
-    const resp = await fetch("/api/chat-stream", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "text/event-stream"
-      },
-      body: JSON.stringify({ messages: llmMessages, useRepo })
-    });
-
-    if (!resp.ok) {
-      let txt = "";
-      try { txt = await resp.text(); } catch {}
-      throw new Error(`HTTP ${resp.status} ${resp.statusText} ${txt || ""}`.trim());
-    }
-
-    const reader = resp.body.getReader();
-    const decoder = new TextDecoder("utf-8");
-    let buf = "";
-
+    // 1) Intento con STREAM (SSE)
     try {
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
+      const resp = await fetch("/api/chat-stream", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "text/event-stream"
+        },
+        body: JSON.stringify({ messages: llmMessages, useRepo })
+      });
 
-        buf += decoder.decode(value, { stream: true });
-
-        // Eventos SSE separados por \n\n
-        let parts = buf.split("\n\n");
-        buf = parts.pop() ?? "";
-
-        for (const part of parts) {
-          const line = part.split("\n").find(l => l.startsWith("data: "));
-          if (!line) continue;
-
-          const payload = line.slice(6).trim(); // quita "data: "
-          if (payload === "[DONE]") { onDone(); return; }
-          if (payload.startsWith("[ERROR]")) {
-            onError(new Error(payload.replace("[ERROR]", "").trim() || "Stream error"));
-            return;
-          }
-
-          onDelta(payload); // trozo de texto
-        }
+      // Si el server no permite stream o falla con 400, derivo a no-stream
+      if (!resp.ok || !resp.headers.get("content-type")?.includes("text/event-stream")) {
+        const txt = await resp.text().catch(() => "");
+        throw new Error(`SSE_FALLBACK ${resp.status} ${resp.statusText} ${txt || ""}`.trim());
       }
-      onDone();
-    } catch (e) {
-      onError(e);
-    } finally {
-      try { reader.releaseLock(); } catch {}
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buf = "";
+
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+
+          buf += decoder.decode(value, { stream: true });
+
+          // Eventos SSE separados por \n\n
+          let parts = buf.split("\n\n");
+          buf = parts.pop() ?? "";
+
+          for (const part of parts) {
+            const line = part.split("\n").find(l => l.startsWith("data: "));
+            if (!line) continue;
+
+            const raw = line.slice(6);     // conserva espacios y \n
+            const check = raw.trim();      // solo para comandos
+
+            if (check === "[DONE]") { onDone(); return; }
+            if (check.startsWith("[ERROR]")) {
+              throw new Error(check.replace("[ERROR]", "").trim() || "Stream error");
+            }
+
+            onDelta(raw); // trozo de texto tal cual
+          }
+        }
+        onDone();
+        return; // éxito en streaming, salimos
+      } finally {
+        try { reader.releaseLock(); } catch {}
+      }
+    } catch (err) {
+      // 2) Fallback a NO-STREAM (respuesta completa)
+      try {
+        const resp2 = await fetch("/api/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({ messages: llmMessages, useRepo, stream: false })
+        });
+
+        if (!resp2.ok) {
+          const txt = await resp2.text().catch(() => "");
+          throw new Error(`HTTP ${resp2.status} ${resp2.statusText} ${txt || ""}`.trim());
+        }
+
+        const data = await resp2.json();
+        const finalText =
+          data?.text ?? data?.answer ?? data?.message ?? "";
+
+        if (finalText) onDelta(finalText);
+        onDone();
+      } catch (err2) {
+        onError(err2);
+      }
     }
   }
 
@@ -123,7 +153,7 @@ export default function ChatbotPage() {
       const llmMessages = toLLMMessages(messages, text);
 
       await enviarAlBackend(llmMessages, {
-        useRepo: false, // pon true si quieres activar RAG
+        useRepo, // <- ahora usa el toggle de la UI
         onDelta: (chunk) => {
           partial += chunk;
           // actualiza en caliente la burbuja del bot
@@ -184,6 +214,15 @@ export default function ChatbotPage() {
           autoFocus
           disabled={loading}
         />
+        <label className="rag-toggle" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <input
+            type="checkbox"
+            checked={useRepo}
+            onChange={e => setUseRepo(e.target.checked)}
+            disabled={loading}
+          />
+          Usar RAG
+        </label>
         <button className="chat-send" type="submit" disabled={!input.trim() || loading}>
           {loading ? "..." : "Enviar"}
         </button>
