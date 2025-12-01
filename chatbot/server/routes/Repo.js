@@ -46,5 +46,25 @@ router.post('/repo/ingest', upload.single('file'), async (req, res) => {
     res.status(500).json({ ok:false, error: e.message });
   }
 });
+router.delete('/repo/files/:filename', (req,res)=> {
+  const { filename } =req.params;
 
+  const filePath = path.join(__dirname,'repo/files', filename);
+  const chunkPath =path.join(__dirname,'repo/chunks', `${filename}_chunks.json`);
+
+
+  if (fs.existsSync(filePath)) {
+  console.error(`❌ El archivo ${filename} no fue eliminado.`);
+  return res.status(500).json({ ok: false, error: `No se pudo eliminar el archivo: ${filename}` });
+} else {
+  console.log(`✅ El archivo ${filename} ha sido eliminado.`);
+}
+  if (fs.existsSync(chunkPath)){
+    fs.unlinkSync(chunkPath);
+  }
+
+  res.json({ok:true, deleted:filename});
+
+
+});
 module.exports = router;

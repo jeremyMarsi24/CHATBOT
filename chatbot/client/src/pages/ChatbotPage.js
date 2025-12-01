@@ -1,13 +1,24 @@
-// client/src/pages/ChatbotPage.js
 import React, { useState, useRef, useEffect } from "react";
 import "./ChatbotPage.css";
 
+// Función para formatear la respuesta del bot
+const formatBotMessage = (text) => {
+  // Si la respuesta es una lista, podemos formatearla mejor
+  const formattedText = text
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") // resaltar texto en negrita
+    .replace(/\d+\./g, "<br><br>•") // convertir números de lista a viñetas
+    .replace(/\n/g, "<br>"); // agregar saltos de línea
+  return formattedText;
+};
+
 function Message({ role, text }) {
   const isUser = role === "user";
+  const formattedText = formatBotMessage(text); // Formateamos el texto
+
   return (
     <div className={`msg ${isUser ? "msg-user" : "msg-bot"}`}>
       <div className="msg-author">{isUser ? "Tú" : "Bot"}</div>
-      <div className="msg-bubble">{text}</div>
+      <div className="msg-bubble" dangerouslySetInnerHTML={{ __html: formattedText }}></div> {/* Usamos dangerouslySetInnerHTML para inyectar HTML */}
     </div>
   );
 }
@@ -48,7 +59,6 @@ export default function ChatbotPage() {
     onDone  = typeof onDone  === "function" ? onDone  : () => {};
     onError = typeof onError === "function" ? onError : (e) => console.error(e);
 
-    // 1) Intento con STREAM (SSE)
     try {
       const resp = await fetch("/api/chat-stream", {
         method: "POST",
@@ -59,7 +69,6 @@ export default function ChatbotPage() {
         body: JSON.stringify({ messages: llmMessages, useRepo })
       });
 
-      // Si el server no permite stream o falla con 400, derivo a no-stream
       if (!resp.ok || !resp.headers.get("content-type")?.includes("text/event-stream")) {
         const txt = await resp.text().catch(() => "");
         throw new Error(`SSE_FALLBACK ${resp.status} ${resp.statusText} ${txt || ""}`.trim());
@@ -76,7 +85,6 @@ export default function ChatbotPage() {
 
           buf += decoder.decode(value, { stream: true });
 
-          // Eventos SSE separados por \n\n
           let parts = buf.split("\n\n");
           buf = parts.pop() ?? "";
 
@@ -84,24 +92,23 @@ export default function ChatbotPage() {
             const line = part.split("\n").find(l => l.startsWith("data: "));
             if (!line) continue;
 
-            const raw = line.slice(6);     // conserva espacios y \n
-            const check = raw.trim();      // solo para comandos
+            const raw = line.slice(6);     
+            const check = raw.trim();      
 
             if (check === "[DONE]") { onDone(); return; }
             if (check.startsWith("[ERROR]")) {
               throw new Error(check.replace("[ERROR]", "").trim() || "Stream error");
             }
 
-            onDelta(raw); // trozo de texto tal cual
+            onDelta(raw); 
           }
         }
         onDone();
-        return; // éxito en streaming, salimos
+        return; 
       } finally {
         try { reader.releaseLock(); } catch {}
       }
     } catch (err) {
-      // 2) Fallback a NO-STREAM (respuesta completa)
       try {
         const resp2 = await fetch("/api/chat", {
           method: "POST",
@@ -118,8 +125,7 @@ export default function ChatbotPage() {
         }
 
         const data = await resp2.json();
-        const finalText =
-          data?.text ?? data?.answer ?? data?.message ?? "";
+        const finalText = data?.text ?? data?.answer ?? data?.message ?? "";
 
         if (finalText) onDelta(finalText);
         onDone();
@@ -137,26 +143,23 @@ export default function ChatbotPage() {
     setInput("");
     setLoading(true);
 
-    // índice de la burbuja "bot" que vamos a ir actualizando
     const writingIndex = messages.length + 1;
 
-    // pinta user + placeholder del bot
     setMessages(prev => [
       ...prev,
       { role: "user", text },
-      { role: "bot",  text: "Escribiendo..." }
+      { role: "bot", text: "Escribiendo..." }
     ]);
 
-    let partial = ""; // acumulador local del stream
+    let partial = "";
 
     try {
       const llmMessages = toLLMMessages(messages, text);
 
       await enviarAlBackend(llmMessages, {
-        useRepo, // <- ahora usa el toggle de la UI
+        useRepo,
         onDelta: (chunk) => {
           partial += chunk;
-          // actualiza en caliente la burbuja del bot
           setMessages(prev => {
             const updated = [...prev];
             updated[writingIndex] = { role: "bot", text: partial || "Escribiendo..." };
@@ -165,7 +168,6 @@ export default function ChatbotPage() {
         },
         onDone: () => {
           setLoading(false);
-          // (opcional) asegurar versión final
           setMessages(prev => {
             const updated = [...prev];
             updated[writingIndex] = { role: "bot", text: partial || updated[writingIndex].text };
@@ -181,7 +183,6 @@ export default function ChatbotPage() {
           });
         }
       });
-
     } catch (err) {
       setLoading(false);
       console.error("❌ Error Api Chat:", err);

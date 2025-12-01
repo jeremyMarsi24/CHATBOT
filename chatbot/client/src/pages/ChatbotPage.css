@@ -1,104 +1,47 @@
-/* ==========================================================================
-   ChatbotPage.css — Minimal Marsi (teal + navy)
-   ========================================================================== */
-
-/* ----------------------------- Variables base ---------------------------- */
 :root {
-  /* Paleta Marsi */
-  --brand-navy: #0f3d5e;      /* botón principal / acentos oscuros */
-  --brand-navy-600: #0c304a;
-  --brand-teal: #12d6b1;      /* CTA secundario / énfasis */
-  --brand-teal-600: #0fb79a;
-  --brand-teal-700: #0ca38a;
-
-  /* Fondo y superficies (tema claro minimal) */
-  --bg: #f5f7fb;
-  --bg-accent: #eaf4f3;       /* matiz muy suave para cabecera/inferior */
-  --surface: #ffffff;
-  --surface-2: #f8fafc;
-
-  /* Tipografía y bordes */
-  --text: #0e1320;
-  --text-dim: #5a667a;
-  --text-inv: #ffffff;
-  --border: rgba(3, 7, 18, 0.08);
-  --border-strong: rgba(3, 7, 18, 0.14);
-
-  /* Radios y sombras limpias */
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --shadow-sm: 0 2px 10px rgba(8, 15, 30, 0.04);
-  --shadow-md: 0 10px 30px rgba(8, 15, 30, 0.08);
-
+  /* Colores del tema claro (Windows 11 claro + paleta Marsi) */
+  --brand-navy: #0f3d5e;        /* Acento oscuro */
+  --brand-teal: #12d6b1;        /* CTA */
+  --bg: #f5f7fb;                /* Fondo base claro */
+  --bg-accent: #eaf4f3;         /* Cabecera y pie con fondo suave */
+  --surface: #ffffff;           /* Superficies internas (tarjetas, burbujas) */
+  --surface-2: #f8fafc;         /* Superficies secundarias */
+  --text: #0e1320;              /* Texto oscuro */
+  --text-dim: #5a667a;          /* Texto desaturado */
+  --text-inv: #ffffff;          /* Texto invertido para botones y entradas */
+  --border: rgba(0, 0, 0, 0.1); /* Bordes suaves */
+  --border-strong: rgba(0, 0, 0, 0.18); /* Bordes más visibles */
+  --focus: 0 0 0 3px rgba(18, 214, 177, 0.45); /* Enfoque de accesibilidad */
   --max-width: 1100px;
   --gutter: clamp(14px, 2.4vw, 28px);
-
-  --focus: 0 0 0 3px rgba(18, 214, 177, 0.45);
 }
-
-/* Modo oscuro opcional por preferencia del sistema */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0c1118;
-    --bg-accent: #0e151d;
-    --surface: #121923;
-    --surface-2: #121821;
-    --text: #e9eef7;
-    --text-dim: #9aa6bb;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.14);
-    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.2);
-    --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
-  }
-}
-
-/* ------------------------------ Reset fino ------------------------------- */
-*,
-*::before,
-*::after { box-sizing: border-box; }
-
-html, body, #root { height: 100%; }
 
 body {
-  margin: 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial;
-  color: var(--text);
-  background:
-    radial-gradient(900px 500px at 10% -5%, rgba(18,214,177,0.10), transparent 60%),
-    radial-gradient(1100px 600px at 100% 0%, rgba(15,55,94,0.10), transparent 55%),
-    var(--bg);
+  background: radial-gradient(1000px 520px at 8% -6%, rgba(18,214,177,0.12), transparent 60%),
+    radial-gradient(1100px 560px at 100% 0%, rgba(15,61,94,0.10), transparent 55%),
+    var(--bg); /* Fondo oscuro con toques de la paleta Marsi */
 }
 
-::selection { background: rgba(18,214,177,0.25); }
-
-/* Scrollbar sutil */
-* { scrollbar-width: thin; scrollbar-color: rgba(15,61,94,0.35) transparent; }
-*::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-thumb { background: rgba(15,61,94,0.35); border-radius: 999px; }
-
-/* ---------------------------- Layout principal --------------------------- */
 .chat-wrap {
   display: grid;
   grid-template-rows: auto 1fr auto;
-  height: 100svh;
+  height: 100vh;
   max-width: var(--max-width);
   margin: 0 auto;
   padding: 0 var(--gutter);
 }
 
-/* Header minimal (sin brillos) */
 .chat-header {
-  position: sticky; top: 0; z-index: 10;
+  position: sticky;
+  top: 0;
+  z-index: 10;
   background: var(--bg-accent);
-  border-bottom: 1px solid var(--border);
-  margin: 0 calc(var(--gutter) * -1);
   padding: 18px var(--gutter);
+  border-bottom: 1px solid var(--border);
 }
 
 .chat-title {
   font-weight: 800;
-  letter-spacing: 0.2px;
   font-size: clamp(18px, 2.2vw, 22px);
   color: var(--brand-navy);
 }
@@ -109,16 +52,14 @@ body {
   font-size: 0.95rem;
 }
 
-/* Zona de mensajes */
 .chat-main {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px 0 20px;
+  padding: 16px 0;
   overflow-y: auto;
 }
 
-/* Mensaje base */
 .msg {
   display: grid;
   gap: 6px;
@@ -126,8 +67,13 @@ body {
   width: fit-content;
 }
 
-.msg-user { margin-left: auto; }
-.msg-bot  { margin-right: auto; }
+.msg-user {
+  margin-left: auto;
+}
+
+.msg-bot {
+  margin-right: auto;
+}
 
 .msg-author {
   font-size: 12px;
@@ -135,53 +81,39 @@ body {
   padding: 0 6px;
 }
 
-/* Burbujas minimalistas */
 .msg-bubble {
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  line-height: 1.55;
   padding: 12px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
+  border-radius: 14px;
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 10px rgba(8, 15, 30, 0.1);
+  color: var(--text);
 }
 
-/* Acabados por rol */
 .msg-user .msg-bubble {
-  border-color: rgba(15,61,94,0.15);
+  border: 1px solid rgba(15,61,94,0.18);
 }
+
 .msg-bot .msg-bubble {
-  border-color: rgba(18,214,177,0.22);
+  border: 1px solid rgba(18,214,177,0.22);
 }
 
-/* Aparición sutil (respeta reduced-motion) */
-@keyframes bubbleIn {
-  from { transform: translateY(4px); opacity: 0; }
-  to   { transform: translateY(0);   opacity: 1; }
-}
-.msg-bubble { animation: bubbleIn 180ms ease; }
-@media (prefers-reduced-motion: reduce) { .msg-bubble { animation: none; } }
-
-/* ---------------------------- Input inferior ----------------------------- */
 .chat-inputbar {
   display: grid;
   grid-template-columns: 1fr auto auto;
   gap: 10px;
-  align-items: center;
   background: var(--surface-2);
   border-top: 1px solid var(--border);
   padding: 12px var(--gutter);
   margin: 0 calc(var(--gutter) * -1);
-  position: sticky; bottom: 0;
+  position: sticky;
+  bottom: 0;
 }
 
-/* Input de texto */
 .chat-input {
   width: 100%;
   padding: 12px 14px;
-  border-radius: var(--radius-md);
+  border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -190,214 +122,121 @@ body {
   transition: border-color 120ms ease, box-shadow 120ms ease;
   caret-color: var(--brand-teal);
 }
-.chat-input::placeholder { color: var(--text-dim); }
+
+.chat-input::placeholder {
+  color: var(--text-dim);
+}
+
 .chat-input:focus {
   border-color: color-mix(in oklab, var(--brand-teal) 65%, black 0%);
   box-shadow: var(--focus);
 }
 
-/* Toggle RAG minimal */
-.rag-toggle {
-  display: flex; align-items: center; gap: 10px;
-  color: var(--text-dim); font-size: 0.95rem;
-  padding: 6px 10px; border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.rag-toggle input {
-  appearance: none; cursor: pointer;
-  width: 44px; height: 26px; border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-2); position: relative;
-  transition: border-color 140ms ease, background 140ms ease;
-}
-.rag-toggle input::after {
-  content: ""; position: absolute; top: 3px; left: 3px;
-  width: 20px; height: 20px; border-radius: 50%;
-  background: var(--surface); box-shadow: 0 2px 7px rgba(0,0,0,0.15);
-  transition: transform 160ms ease;
-}
-.rag-toggle input:checked {
-  border-color: rgba(18,214,177,0.5); background: rgba(18,214,177,0.15);
-}
-.rag-toggle input:checked::after { transform: translateX(18px); }
-
-/* Botón Enviar — navy, sólido, sin brillos */
 .chat-send {
-  appearance: none;
   padding: 12px 16px;
   border-radius: 12px;
-  border: 1px solid var(--brand-navy-600);
   background: var(--brand-navy);
   color: var(--text-inv);
   font-weight: 700;
   letter-spacing: 0.2px;
   min-width: 96px;
   min-height: 44px;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 10px 30px rgba(8, 15, 30, 0.1);
   cursor: pointer;
   transition: transform 100ms ease, filter 120ms ease, opacity 120ms ease;
 }
-.chat-send:hover { transform: translateY(-1px); filter: brightness(1.04); }
-.chat-send:active { transform: translateY(0); filter: brightness(0.97); }
-.chat-send:disabled { opacity: 0.6; cursor: not-allowed; }
 
-/* Variante teal para botones secundarios (si la usas) */
-.btn-teal {
-  background: var(--brand-teal);
-  border: 1px solid var(--brand-teal-700);
-  color: var(--text-inv);
+.chat-send:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
 }
-.btn-teal:hover { filter: brightness(1.03); }
 
-/* ------------------------------ Responsivo ------------------------------- */
+.chat-send:active {
+  transform: translateY(0);
+  filter: brightness(0.97);
+}
+
+.chat-send:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.rag-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.rag-toggle input {
+  appearance: none;
+  cursor: pointer;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  position: relative;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.rag-toggle input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.2);
+  transition: transform 160ms ease;
+}
+
+.rag-toggle input:checked {
+  border-color: rgba(80,214,177,0.5);
+  background: rgba(18,214,177,0.15);
+}
+
+.rag-toggle input:checked::after {
+  transform: translateX(18px);
+}
+
 @media (max-width: 760px) {
   .chat-inputbar {
     grid-template-columns: 1fr auto;
     grid-template-rows: auto auto;
     row-gap: 10px;
   }
-  .rag-toggle { grid-column: 1 / -1; justify-self: start; }
-  .chat-send { justify-self: end; }
+
+  .rag-toggle {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .chat-send {
+    justify-self: end;
+  }
 }
 
 @media (max-width: 480px) {
-  .msg-bubble { font-size: 0.98rem; }
-  .chat-header { padding: 14px var(--gutter); }
+  .msg-bubble {
+    font-size: 0.98rem;
+  }
+
+  .chat-header {
+    padding: 14px var(--gutter);
+  }
 }
 
-/* -------------------------- Accesibilidad focus -------------------------- */
 .chat-send:focus-visible,
 .chat-input:focus-visible,
 .rag-toggle input:focus-visible {
-  outline: none; box-shadow: var(--focus);
-}
-
-/* ----------------------------- Compatibilidad ---------------------------- */
-.App { text-align: center; }
-.App-logo { height: 40vmin; pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo { animation: App-logo-spin infinite 20s linear; }
-}
-@keyframes App-logo-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh; display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
-}
-.App-link { color: #61dafb; }
-
-
-/* === Tema CLARO (teal + navy) por defecto === */
-:root {
-  /* Paleta Marsi clara */
-  --brand-navy: #0f3d5e;        /* acento oscuro */
-  --brand-navy-600: #0c304a;
-  --brand-teal: #12d6b1;        /* CTA */
-  --brand-teal-600: #0fb79a;
-  --brand-teal-700: #0ca38a;
-
-  /* Fondos claros */
-  --bg: #f7fafc;                /* fondo base */
-  --bg-accent: #eef6f5;         /* cabecera/inferior */
-  --surface: #ffffff;           /* tarjetas/burbujas */
-  --surface-2: #f3f7fb;
-
-  /* Tipografía y bordes */
-  --text: #0d1a2b;              /* principal */
-  --text-dim: #5b677a;          /* secundario */
-  --text-inv: #ffffff;
-  --border: rgba(6, 18, 33, 0.10);
-  --border-strong: rgba(6, 18, 33, 0.18);
-
-  /* Radios y sombras suaves */
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --shadow-sm: 0 2px 10px rgba(8, 15, 30, 0.05);
-  --shadow-md: 0 12px 34px rgba(8, 15, 30, 0.10);
-
-  --max-width: 1100px;
-  --gutter: clamp(14px, 2.4vw, 28px);
-
-  /* Enfoque accesible */
-  --focus: 0 0 0 3px rgba(18, 214, 177, 0.45);
-}
-
-/* Fondo general muy claro con toque de la paleta */
-body {
-  background:
-    radial-gradient(1000px 520px at 8% -6%, rgba(18,214,177,0.12), transparent 60%),
-    radial-gradient(1100px 560px at 100% 0%, rgba(15,61,94,0.10), transparent 55%),
-    var(--bg);
-}
-
-/* Header claro y plano */
-.chat-header {
-  background: var(--bg-accent);
-  border-bottom: 1px solid var(--border);
-}
-
-/* Burbujas claras, con bordes suaves */
-.msg-bubble {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  color: var(--text);
-}
-
-/* Diferenciación por rol (clarita) */
-.msg-user .msg-bubble { border-color: rgba(15, 61, 94, 0.18); }
-.msg-bot  .msg-bubble { border-color: rgba(18, 214, 177, 0.22); }
-
-/* Barra inferior clara */
-.chat-inputbar {
-  background: var(--surface-2);
-  border-top: 1px solid var(--border);
-}
-
-/* Input claro */
-.chat-input {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text);
-}
-.chat-input::placeholder { color: var(--text-dim); }
-.chat-input:focus {
-  border-color: color-mix(in oklab, var(--brand-teal) 65%, white 0%);
+  outline: none;
   box-shadow: var(--focus);
 }
-
-/* Toggle claro */
-.rag-toggle {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-dim);
-}
-.rag-toggle input {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-}
-.rag-toggle input:checked {
-  border-color: rgba(18,214,177,0.5);
-  background: rgba(18,214,177,0.18);
-}
-
-/* Botón enviar navy (contraste alto sobre claro) */
-.chat-send {
-  background: var(--brand-navy);
-  border: 1px solid var(--brand-navy-600);
-  color: var(--text-inv);
-  box-shadow: var(--shadow-md);
-}
-.chat-send:disabled { opacity: 0.6; }
-
-/* Scrollbar claro y sutil */
-* { scrollbar-width: thin; scrollbar-color: rgba(15,61,94,0.35) transparent; }
-*::-webkit-scrollbar-thumb { background: rgba(15,61,94,0.35); }
-
-/* Tip extra: ancho de burbuja algo menor en claro para legibilidad */
-.msg-bubble { max-width: min(820px, 92%); }
